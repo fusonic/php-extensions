@@ -19,9 +19,11 @@ use Doctrine\DBAL\Types\Exception\ValueNotConvertible;
 use Fusonic\FrameworkBundle\Domain\Id\UuidEntityId;
 use Fusonic\FrameworkBundle\Infrastructure\Doctrine\Types\UuidEntityIdType;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 
+#[IgnoreDeprecations]
 final class UuidEntityIdTypeTest extends TestCase
 {
     private const string DUMMY_UUID = '0195820d-38da-7972-adbe-474a038c4a66';

@@ -14,6 +14,9 @@ use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 use Symfony\Component\Uid\Uuid;
 
+/**
+ * @deprecated since fusonic/framework-bundle 1.1, {@see UuidEntityId} is deprecated
+ */
 final class UuidEntityIdNormalizer implements NormalizerInterface, DenormalizerInterface
 {
     /**

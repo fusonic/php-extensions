@@ -16,6 +16,11 @@ use Doctrine\DBAL\Types\Exception\ValueNotConvertible;
 use Doctrine\DBAL\Types\Type;
 use Fusonic\FrameworkBundle\Domain\Id\UuidEntityId;
 
+trigger_deprecation('fusonic/framework-bundle', '1.1', 'The "%s" class is deprecated, extend "%s" instead.', UuidEntityIdType::class, AbstractUidType::class);
+
+/**
+ * @deprecated since fusonic/framework-bundle 1.1, extend {@see AbstractUidType} instead
+ */
 abstract class UuidEntityIdType extends Type
 {
     /**

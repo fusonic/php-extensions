@@ -19,6 +19,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * The code of this class has been copied over from {@see UidValueResolver} and was adjusted to fit the needs of the
  * custom {@see UuidEntityId} implementation.
+ *
+ * @deprecated since fusonic/framework-bundle 1.1, {@see UuidEntityId} is deprecated
  */
 final readonly class UuidEntityIdValueResolver implements ValueResolverInterface
 {

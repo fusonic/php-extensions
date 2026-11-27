@@ -11,8 +11,10 @@ namespace Fusonic\FrameworkBundle\Tests\Unit\Infrastructure\Normalizer;
 
 use Fusonic\FrameworkBundle\Domain\Id\UuidEntityId;
 use Fusonic\FrameworkBundle\Infrastructure\Normalizer\UuidEntityIdNormalizer;
+use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use PHPUnit\Framework\TestCase;
 
+#[IgnoreDeprecations]
 final class UuidEntityIdNormalizerTest extends TestCase
 {
     private const string DUMMY_UUID = '0195820a-af6e-7ec9-882e-53580038dd78';
