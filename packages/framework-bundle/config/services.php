@@ -7,7 +7,6 @@
 
 declare(strict_types=1);
 
-use Fusonic\DDDExtensions\Doctrine\LifecycleListener\DomainEventLifecycleListener;
 use Fusonic\FrameworkBundle\Application\Messenger\Bus\CommandBus;
 use Fusonic\FrameworkBundle\Application\Messenger\Bus\CommandBusInterface;
 use Fusonic\FrameworkBundle\Application\Messenger\Bus\EventBus;
@@ -17,7 +16,6 @@ use Fusonic\FrameworkBundle\Application\Messenger\Bus\QueryBusInterface;
 use Fusonic\FrameworkBundle\Infrastructure\Normalizer\CollectionResponseNormalizer;
 use Fusonic\FrameworkBundle\Infrastructure\Normalizer\UuidEntityIdNormalizer;
 use Fusonic\FrameworkBundle\Infrastructure\Resolver\UuidEntityIdValueResolver;
-use Fusonic\FrameworkBundle\Port\Http\UuidEntityIdModelDescriber;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
@@ -28,10 +26,6 @@ return static function (ContainerConfigurator $container): void {
     /*
      * Configuration related to UuidEntityId ↓
      */
-    $services->set(UuidEntityIdModelDescriber::class)
-        // Priority 150 is important so that the custom model describer is called before Nelmio's ObjectModelDescriber
-        ->tag('nelmio_api_doc.model_describer', ['priority' => 150]);
-
     $services->set(UuidEntityIdNormalizer::class)
         // Priority -850 is important so that the custom normalizer is called before Symfony's UidNormalizer
         ->tag('serializer.normalizer', ['priority' => -850]);
@@ -51,15 +45,6 @@ return static function (ContainerConfigurator $container): void {
 
     $services->set(QueryBus::class);
     $services->alias(QueryBusInterface::class, QueryBus::class);
-
-    /*
-     * Configuration related to fusonic/ddd-extensions ↓
-     */
-    $services->set(DomainEventLifecycleListener::class)
-        ->tag('doctrine.event_listener', ['event' => 'postPersist', 'priority' => 500])
-        ->tag('doctrine.event_listener', ['event' => 'postUpdate', 'priority' => 500])
-        ->tag('doctrine.event_listener', ['event' => 'postRemove', 'priority' => 500])
-        ->tag('doctrine.event_listener', ['event' => 'postFlush', 'priority' => 500]);
 
     /*
      * Configuration related to general features of this bundle ↓

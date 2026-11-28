@@ -35,6 +35,26 @@ Requirements:
 - PHP 8.4+
 - Symfony 6.4+
 
+### Optional features
+
+Some features depend on packages that are not installed together with the bundle. Install the ones you need:
+
+| Feature                                                                    | Packages                                         |
+|----------------------------------------------------------------------------|--------------------------------------------------|
+| `AbstractUidType` Doctrine type                                            | `doctrine/dbal`, `symfony/doctrine-bridge`       |
+| `UuidEntityIdType` Doctrine type (deprecated)                              | `doctrine/dbal`                                  |
+| Dispatching domain events of `fusonic/ddd-extensions` via the event bus    | `doctrine/orm`, `doctrine/doctrine-bundle`       |
+| `DevelopmentFixture`, `ProductionFixture`, `TestFixture`                   | `doctrine/doctrine-fixtures-bundle` (`fakerphp/faker` for `DevelopmentFixture`) |
+| `BaseVoter`                                                                | `symfony/security-core`                          |
+| API documentation for `UuidEntityId` (deprecated)                          | `nelmio/api-doc-bundle`                          |
+
+Install `doctrine/doctrine-fixtures-bundle` and `fakerphp/faker` as dev dependencies (`--dev`) only if you load
+fixtures in development and test environments alone. If you load `ProductionFixture`s on deployment, they must be
+regular dependencies.
+
+Services for these features are registered automatically: the domain event dispatching once DoctrineBundle is enabled
+and `doctrine/orm` is installed, the API documentation once NelmioApiDocBundle is enabled.
+
 In case Symfony did not add the bundle to the bundle configuration, add the following (by default, located in
 `config/bundles.php`):
 

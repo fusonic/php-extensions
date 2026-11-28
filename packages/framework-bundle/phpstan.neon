@@ -22,7 +22,9 @@ parameters:
         -
             message: '#deprecated class Fusonic\\FrameworkBundle\\#'
             paths:
+                - config/nelmio_api_doc.php
                 - config/services.php
+                - tests/Unit/FusonicFrameworkBundleTest.php
                 - tests/Unit/Domain/Id/UuidEntityIdTest.php
                 - tests/Unit/Infrastructure/Doctrine/Types/UuidEntityIdTypeTest.php
                 - tests/Unit/Infrastructure/Normalizer/UuidEntityIdNormalizerTest.php

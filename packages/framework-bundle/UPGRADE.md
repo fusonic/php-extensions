@@ -1,5 +1,50 @@
 # UPGRADE
 
+## Upgrade from `1.1` to `1.2`
+
+### Optional dependencies are no longer installed automatically
+
+The bundle no longer requires packages that are only needed for some of its features. They moved to `suggest` and are
+no longer installed together with the bundle:
+
+| Package                             | Needed for                                                                  |
+|-------------------------------------|-----------------------------------------------------------------------------|
+| `doctrine/dbal`                     | `AbstractUidType`, `UuidEntityIdType`                                       |
+| `symfony/doctrine-bridge`           | `AbstractUidType`                                                           |
+| `doctrine/orm` and `doctrine/doctrine-bundle` | Dispatching domain events of `fusonic/ddd-extensions` via the event bus |
+| `doctrine/doctrine-fixtures-bundle` | `DevelopmentFixture`, `ProductionFixture`, `TestFixture`                    |
+| `fakerphp/faker`                    | `DevelopmentFixture`                                                        |
+| `symfony/security-core`             | `BaseVoter`                                                                 |
+
+If your application uses any of these features but relied on the bundle to install the packages, require them yourself
+before updating, for example:
+
+```bash
+composer require doctrine/dbal symfony/doctrine-bridge doctrine/orm doctrine/doctrine-bundle symfony/security-core
+composer require --dev doctrine/doctrine-fixtures-bundle fakerphp/faker
+```
+
+Only require `doctrine/doctrine-fixtures-bundle` with `--dev` if you load fixtures in development and test environments
+alone. If you load `ProductionFixture`s on deployment, require it (and `fakerphp/faker`, if used) without `--dev`.
+
+The previously supported minimum versions still apply and are enforced via `conflict`, as are the excluded versions
+in between (e.g. Symfony 7.0 to 7.2). The domain event dispatching now also needs at least `doctrine/orm` 3.2 and
+`doctrine/doctrine-bundle` 2.13.
+
+### Integrations are only registered when their bundle is enabled
+
+- The `DomainEventLifecycleListener` of `fusonic/ddd-extensions` is only registered if DoctrineBundle is enabled and
+  `doctrine/orm` is installed. Before, it was always registered.
+- The (deprecated) `UuidEntityIdModelDescriber` is only registered if NelmioApiDocBundle is enabled. Before, it was
+  always registered.
+
+No changes are needed if these bundles are enabled in your application.
+
+### New dependencies
+
+- `symfony/config`, `symfony/http-foundation` and `symfony/property-access` are now required explicitly. They were
+  already installed as dependencies of other packages, so nothing changes for your application.
+
 ## Upgrade from `1.0` to `1.1`
 
 ### Deprecated `UuidEntityId` in favour of `symfony/uid`

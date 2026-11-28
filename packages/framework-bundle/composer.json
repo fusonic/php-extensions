@@ -1,7 +1,7 @@
 {
     "name": "fusonic/framework-bundle",
     "description": "Opinionated collection of classes and functionalities used throughout Fusonic's Symfony projects",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "type": "symfony-bundle",
     "license": "MIT",
     "authors": [
@@ -13,21 +13,24 @@
     ],
     "require": {
         "php": ">=8.4",
-        "doctrine/dbal": "^3.9 || ^4.2",
-        "doctrine/doctrine-fixtures-bundle": "^3.7 || ^4.1",
-        "fakerphp/faker": "^1.24",
         "fusonic/ddd-extensions": "^3.0",
+        "symfony/config": "^6.4 || ^7.3 || ^8.0",
         "symfony/dependency-injection": "^6.4 || ^7.3 || ^8.0",
         "symfony/deprecation-contracts": "^3.8",
-        "symfony/doctrine-bridge": "^6.4 || ^7.3 || ^8.0",
         "symfony/framework-bundle": "^6.4 || ^7.3 || ^8.0",
+        "symfony/http-foundation": "^6.4 || ^7.3 || ^8.0",
         "symfony/http-kernel": "^6.4 || ^7.3 || ^8.0",
         "symfony/messenger": "^6.4 || ^7.3 || ^8.0",
-        "symfony/security-bundle": "^6.4 || ^7.3 || ^8.0",
+        "symfony/property-access": "^6.4 || ^7.3 || ^8.0",
         "symfony/serializer": "^6.4 || ^7.3 || ^8.0",
         "symfony/uid": "^6.4 || ^7.3 || ^8.0"
     },
     "require-dev": {
+        "doctrine/dbal": "^3.9 || ^4.2",
+        "doctrine/doctrine-bundle": "^2.13 || ^3.0",
+        "doctrine/doctrine-fixtures-bundle": "^3.7 || ^4.1",
+        "doctrine/orm": "^3.5",
+        "fakerphp/faker": "^1.24",
         "friendsofphp/php-cs-fixer": "^3.95",
         "infection/infection": "^0.35",
         "nelmio/api-doc-bundle": "^5.9.2",
@@ -38,14 +41,30 @@
         "phpstan/phpstan-symfony": "^2.0",
         "phpunit/phpunit": "^13.4",
         "rector/rector": "^2.5",
+        "symfony/doctrine-bridge": "^6.4 || ^7.3 || ^8.0",
+        "symfony/security-core": "^6.4 || ^7.3 || ^8.0",
         "tomasvotruba/type-coverage": "^2.3"
     },
     "conflict": {
-        "nelmio/api-doc-bundle": "<5.9.2"
+        "doctrine/dbal": "<3.9 || >=4.0,<4.2",
+        "doctrine/doctrine-bundle": "<2.13",
+        "doctrine/doctrine-fixtures-bundle": "<3.7 || >=4.0,<4.1",
+        "doctrine/orm": "<3.2",
+        "fakerphp/faker": "<1.24",
+        "nelmio/api-doc-bundle": "<5.9.2",
+        "symfony/doctrine-bridge": "<6.4 || >=7.0,<7.3",
+        "symfony/security-core": "<6.4 || >=7.0,<7.3"
     },
     "suggest": {
+        "doctrine/dbal": "To use the AbstractUidType and UuidEntityIdType Doctrine types",
+        "doctrine/doctrine-bundle": "Required together with doctrine/orm to dispatch domain events of fusonic/ddd-extensions via the event bus",
+        "doctrine/doctrine-fixtures-bundle": "To use DevelopmentFixture, ProductionFixture and TestFixture",
+        "doctrine/orm": "Required together with doctrine/doctrine-bundle to dispatch domain events of fusonic/ddd-extensions via the event bus",
+        "fakerphp/faker": "To use DevelopmentFixture",
         "fusonic/api-documentation-bundle": "If the application needs to provide API documentation",
-        "nelmio/api-doc-bundle": "If the application needs to provide API documentation"
+        "nelmio/api-doc-bundle": "If the application needs to provide API documentation",
+        "symfony/doctrine-bridge": "To use the AbstractUidType Doctrine type (requires doctrine/dbal)",
+        "symfony/security-core": "To use BaseVoter"
     },
     "autoload": {
         "psr-4": {

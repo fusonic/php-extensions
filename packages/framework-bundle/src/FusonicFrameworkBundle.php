@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace Fusonic\FrameworkBundle;
 
+use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
+use Doctrine\ORM\EntityManagerInterface;
 use Fusonic\DDDExtensions\Doctrine\LifecycleListener\DomainEventLifecycleListener;
 use Fusonic\FrameworkBundle\Application\Messenger\Bus\CommandBus;
 use Fusonic\FrameworkBundle\Application\Messenger\Bus\EventBus;
@@ -16,6 +18,7 @@ use Fusonic\FrameworkBundle\Application\Messenger\Bus\QueryBus;
 use Fusonic\FrameworkBundle\Application\Messenger\Handler\CommandHandlerInterface;
 use Fusonic\FrameworkBundle\Application\Messenger\Handler\EventHandlerInterface;
 use Fusonic\FrameworkBundle\Application\Messenger\Handler\QueryHandlerInterface;
+use Nelmio\ApiDocBundle\NelmioApiDocBundle;
 use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
@@ -76,6 +79,20 @@ final class FusonicFrameworkBundle extends AbstractBundle
         $container->import('../config/services.php');
 
         /*
+         * Optional integrations, only loaded if the corresponding bundle is enabled ↓
+         */
+        /** @var array<string, class-string> $bundles */
+        $bundles = $builder->getParameter('kernel.bundles');
+
+        if (\in_array(DoctrineBundle::class, $bundles, true) && interface_exists(EntityManagerInterface::class)) {
+            $container->import('../config/doctrine.php');
+        }
+
+        if (\in_array(NelmioApiDocBundle::class, $bundles, true)) {
+            $container->import('../config/nelmio_api_doc.php');
+        }
+
+        /*
          * Configuration related to Symfony Messenger ↓
          */
         $builder->registerForAutoconfiguration(CommandHandlerInterface::class)
@@ -121,6 +138,10 @@ final class FusonicFrameworkBundle extends AbstractBundle
         $container->addCompilerPass(new class implements CompilerPassInterface {
             public function process(ContainerBuilder $container): void
             {
+                if (!$container->has(DomainEventLifecycleListener::class)) {
+                    return;
+                }
+
                 /** @var string $eventBusServiceId */
                 $eventBusServiceId = $container->getParameter('fusonic_framework.messenger.bus.event_bus');
 
