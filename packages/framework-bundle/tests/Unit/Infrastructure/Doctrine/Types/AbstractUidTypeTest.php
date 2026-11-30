@@ -35,6 +35,14 @@ final class AbstractUidTypeTest extends TestCase
             {
                 return Uuid::class;
             }
+
+            /**
+             * @deprecated Compatibility layer for doctrine/dbal 3.x
+             */
+            public function getName(): string
+            {
+                return 'uuid';
+            }
         };
     }
 

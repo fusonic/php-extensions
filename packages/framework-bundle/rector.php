@@ -31,7 +31,6 @@ return RectorConfig::configure()
         codeQuality: true,
         typeDeclarations: true,
         privatization: true,
-        instanceOf: true,
         phpunitCodeQuality: true,
         symfonyCodeQuality: true,
         symfonyConfigs: true,
