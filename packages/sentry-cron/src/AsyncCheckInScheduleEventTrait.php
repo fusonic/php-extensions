@@ -27,6 +27,19 @@ trait AsyncCheckInScheduleEventTrait
         return $this;
     }
 
+    /**
+     * Counterpart of {@see isLast()} so serializers that only write through setters (e.g. the Symfony
+     * Serializer used by Messenger transports) restore the flag when decoding a message.
+     *
+     * @internal only for serializers, use {@see markAsLast()} instead
+     */
+    public function setLast(bool $isLast): static
+    {
+        $this->isLast = $isLast;
+
+        return $this;
+    }
+
     public function getCheckInId(): ?string
     {
         return $this->checkInId;
@@ -47,6 +60,18 @@ trait AsyncCheckInScheduleEventTrait
     public function markAsFailed(): static
     {
         $this->hasFailed = true;
+
+        return $this;
+    }
+
+    /**
+     * Counterpart of {@see hasFailed()}, see {@see setLast()}.
+     *
+     * @internal only for serializers, use {@see markAsFailed()} instead
+     */
+    public function setFailed(bool $hasFailed): static
+    {
+        $this->hasFailed = $hasFailed;
 
         return $this;
     }

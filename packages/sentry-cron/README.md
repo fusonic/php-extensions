@@ -118,3 +118,10 @@ subscriber can complete or fail its check-in — it will hang at `in_progress` u
 `maxRuntime` times it out and flags it as missed. Make sure every message implementing
 `AsyncCheckInScheduleEventInterface` is routed to a transport with a real consumer.
 
+**Transport serializers.** The check-in state (`checkInId`, `last`, `failed`) travels with the
+message, so the transport's serializer must restore it. Both Messenger serializers do this out of the box
+when you use `AsyncCheckInScheduleEventTrait`: the default `PhpSerializer` keeps the private properties,
+and the Symfony Serializer writes them through `setCheckInId()`, `setLast()` and `setFailed()`. Use
+`markAsLast()`/`markAsFailed()` in your own code; the setters exist for serializers. If you implement
+the interface yourself, make sure your serializer can restore all three values.
+
