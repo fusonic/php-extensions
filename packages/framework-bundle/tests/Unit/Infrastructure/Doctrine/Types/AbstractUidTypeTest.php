@@ -16,8 +16,9 @@ use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Fusonic\FrameworkBundle\Infrastructure\Doctrine\Types\AbstractUidType;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\Uid\Ulid;
+use Symfony\Bridge\Doctrine\Types\AbstractUidType as DoctrineBridgeAbstractUidType;
 use Symfony\Component\Uid\Uuid;
+use Symfony\Component\Uid\UuidV7;
 
 final class AbstractUidTypeTest extends TestCase
 {
@@ -33,7 +34,7 @@ final class AbstractUidTypeTest extends TestCase
         $this->type = new class extends AbstractUidType {
             protected function getUidClass(): string
             {
-                return Uuid::class;
+                return UuidV7::class;
             }
 
             /**
@@ -77,16 +78,30 @@ final class AbstractUidTypeTest extends TestCase
         self::assertSame(self::DUMMY_UUID, $convertedDatabaseValue);
     }
 
-    public function testOtherUidSubclassConvertsToDatabaseValue(): void
+    #[DataProvider('providePlatforms')]
+    public function testUidStringConvertsToDatabaseValue(AbstractPlatform $platform): void
     {
-        // arrange
-        $ulid = Ulid::fromString(Uuid::fromString(self::DUMMY_UUID)->toBase32());
-
         // act
-        $convertedDatabaseValue = $this->type->convertToDatabaseValue($ulid, new MySQLPlatform());
+        $convertedDatabaseValue = $this->type->convertToDatabaseValue(self::DUMMY_UUID, $platform);
 
         // assert
         self::assertSame(self::DUMMY_UUID, $convertedDatabaseValue);
+    }
+
+    /**
+     * Like the parent, UID objects are not validated against {@see DoctrineBridgeAbstractUidType::getUidClass()}.
+     */
+    #[DataProvider('providePlatforms')]
+    public function testUidOfOtherClassConvertsToDatabaseValue(AbstractPlatform $platform): void
+    {
+        // arrange
+        $uuidV4 = '6023b5a3-983a-4591-8106-f3decad262d1';
+
+        // act
+        $convertedDatabaseValue = $this->type->convertToDatabaseValue(Uuid::fromString($uuidV4), $platform);
+
+        // assert
+        self::assertSame($uuidV4, $convertedDatabaseValue);
     }
 
     public function testNullConvertsToDatabaseValue(): void

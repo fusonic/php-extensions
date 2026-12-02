@@ -4,8 +4,7 @@
 
 ### Deprecated `UuidEntityId` in favour of `symfony/uid`
 
-`UuidEntityId` and everything built around it is deprecated and will be removed in the next major version. Using any of
-these classes now triggers a deprecation:
+`UuidEntityId` and everything built around it is deprecated and will be removed in the next major version:
 
 | Deprecated                                                    | Replacement                                                       |
 |---------------------------------------------------------------|-------------------------------------------------------------------|
@@ -15,8 +14,9 @@ these classes now triggers a deprecation:
 | `Fusonic\FrameworkBundle\Infrastructure\Resolver\UuidEntityIdValueResolver` | Not needed, Symfony's `UidValueResolver` handles `AbstractUid` |
 | `Fusonic\FrameworkBundle\Port\Http\UuidEntityIdModelDescriber` | Not needed, NelmioApiDocBundle describes `AbstractUid` natively |
 
-The normalizer, value resolver and model describer are still registered automatically until they are removed, so
-existing `UuidEntityId` subclasses keep working.
+Loading `UuidEntityId` or `UuidEntityIdType` (e.g. by extending them) triggers a runtime deprecation. The normalizer,
+value resolver and model describer are only marked with `@deprecated`, but they do not trigger a runtime deprecation:
+they are still registered automatically until they are removed, so existing `UuidEntityId` subclasses keep working.
 
 #### ID classes
 
@@ -41,6 +41,14 @@ Things to watch out for:
   type hints such as `EntityId` or `ValueObject` accordingly.
 - Replace `$id->getValue()` with `$id`. `equals()` and `__toString()` keep working as before.
 - `isDefined()` does not exist on `AbstractUid`.
+- **PHP-serialized IDs are not compatible.** `UuidEntityId` stores a `private Uuid $id`, `AbstractUid` a
+  `protected string $uid`. IDs serialized with `serialize()` before the switch unserialize to an ID with an
+  uninitialized `$uid`, so the first `__toString()` or `equals()` fails with "must not be accessed before
+  initialization". After a rollback, unserializing new payloads fails right away. This affects e.g. Messenger messages
+  in async transports using the default `PhpSerializer`, cache entries and session data. Before deploying, let async
+  queues run empty (including failure transports you want to retry), clear caches and, if IDs are stored in the
+  session, invalidate sessions. Values stored via Doctrine or serialized as JSON with the Symfony Serializer are not
+  affected.
 
 #### Doctrine types
 
@@ -66,13 +74,39 @@ Things to watch out for:
  }
 ```
 
-With `#[AsDbalType]` the type is registered automatically under its class name, so the manual entry in
-`doctrine.dbal.types` can be removed. Map columns with `#[ORM\Column(type: UserIdType::class)]`, or keep the
-previous name with `#[AsDbalType(name: 'user_id')]` so that existing mappings keep working.
+With `#[AsDbalType]` (requires `doctrine/doctrine-bundle` 3.3 or newer) the type is registered automatically under
+its class name, so the manual entry in `doctrine.dbal.types` can be removed. Map columns with
+`#[ORM\Column(type: UserIdType::class)]`, or keep the previous name with `#[AsDbalType(name: 'user_id')]` so that
+existing mappings keep working.
+
+On older DoctrineBundle versions the attribute is silently ignored, so keep registering the type manually instead and
+leave out `#[AsDbalType]`:
+
+```yaml
+doctrine:
+    dbal:
+        types:
+            user_id: App\Doctrine\Types\UserIdType
+```
+
+On `doctrine/dbal` 3.x, `Type::getName()` is abstract, so the type additionally has to implement it:
+
+```php
+public function getName(): string
+{
+    return 'user_id';
+}
+```
 
 `AbstractUidType` uses the same column type as `UuidEntityIdType` (native `UUID` on PostgreSQL, `CHAR(36)` elsewhere)
-and stores the RFC 4122 string representation, so **no database migration is needed**. Unlike Symfony's own
-`AbstractUidType` (which falls back to `BINARY(16)`) it never stores UIDs in binary form.
+and stores the RFC 4122 string representation, so the stored data does not change. Unlike
+`Symfony\Bridge\Doctrine\Types\AbstractUidType` (which falls back to `BINARY(16)`) it never stores UIDs in binary form.
+
+On `doctrine/dbal` 4.x **no database migration is needed**. On `doctrine/dbal` 3.x, `AbstractUidType` requires a type
+comment (`requiresSQLCommentHint()` returns `true`), whereas `UuidEntityIdType` did not. Unless type comments are
+disabled (`disable_type_comments`), `doctrine:migrations:diff` therefore generates a migration that adds a `(DC2Type:…)`
+comment to every affected ID column, and `doctrine:schema:validate` reports the schema as out of sync until it has run.
+The migration only changes column comments, not the column type or the stored data.
 
 ### New dependencies
 
