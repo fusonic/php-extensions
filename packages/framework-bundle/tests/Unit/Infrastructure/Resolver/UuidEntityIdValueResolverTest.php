@@ -12,6 +12,7 @@ namespace Fusonic\FrameworkBundle\Tests\Unit\Infrastructure\Resolver;
 use Fusonic\FrameworkBundle\Domain\Id\UuidEntityId;
 use Fusonic\FrameworkBundle\Infrastructure\Resolver\UuidEntityIdValueResolver;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
@@ -23,6 +24,7 @@ use Symfony\Component\Uid\Uuid;
  * The code of this test class has been copied over from Symfony's {@see UidValueResolver} test class and was adjusted
  * to fit the needs of the custom {@see UuidEntityId} implementation.
  */
+#[IgnoreDeprecations]
 final class UuidEntityIdValueResolverTest extends TestCase
 {
     #[DataProvider('provideSupports')]

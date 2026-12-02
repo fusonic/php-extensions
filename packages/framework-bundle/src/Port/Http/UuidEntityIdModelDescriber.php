@@ -16,6 +16,8 @@ use OpenApi\Annotations\Schema;
 
 /**
  * A ModelDescriber for {@link UuidEntityId} value objects to display them properly in the generated Nelmio API docs.
+ *
+ * @deprecated since fusonic/framework-bundle 1.1, {@see UuidEntityId} is deprecated
  */
 final readonly class UuidEntityIdModelDescriber implements ModelDescriberInterface
 {
@@ -24,14 +26,11 @@ final readonly class UuidEntityIdModelDescriber implements ModelDescriberInterfa
         return $model->getTypeInfo()->isIdentifiedBy(UuidEntityId::class);
     }
 
-    /**
-     * PHPStan can be unignored when Nelmio got an update.
-     */
-    public function describe(Model $model, Schema $schema): void // @phpstan-ignore parameter.deprecatedClass
+    public function describe(Model $model, Schema $schema): void
     {
         if ($model->getTypeInfo()->isIdentifiedBy(UuidEntityId::class)) {
-            $schema->type = 'string'; // @phpstan-ignore property.deprecatedClass
-            $schema->format = 'uuid'; // @phpstan-ignore property.deprecatedClass
+            $schema->type = 'string';
+            $schema->format = 'uuid';
         }
     }
 }

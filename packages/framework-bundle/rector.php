@@ -31,7 +31,6 @@ return RectorConfig::configure()
         codeQuality: true,
         typeDeclarations: true,
         privatization: true,
-        instanceOf: true,
         phpunitCodeQuality: true,
         symfonyCodeQuality: true,
         symfonyConfigs: true,
@@ -39,11 +38,13 @@ return RectorConfig::configure()
     ->withSkip([
         NarrowObjectReturnTypeRector::class => [
             // ↓ Rule breaks BC layer
+            __DIR__.'/tests/Unit/Infrastructure/Doctrine/Types/AbstractUidTypeTest.php',
             __DIR__.'/tests/Unit/Infrastructure/Doctrine/Types/UuidEntityIdTypeTest.php',
         ],
         PreferPHPUnitThisCallRector::class,
         RenameClassRector::class => [
             // ↓ Rule breaks BC layer
+            __DIR__.'/tests/Unit/Infrastructure/Doctrine/Types/AbstractUidTypeTest.php',
             __DIR__.'/tests/Unit/Infrastructure/Doctrine/Types/UuidEntityIdTypeTest.php',
         ],
         ServiceSettersToSettersAutodiscoveryRector::class,

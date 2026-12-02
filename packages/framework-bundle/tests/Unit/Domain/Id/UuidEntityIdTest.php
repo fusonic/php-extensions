@@ -10,11 +10,13 @@ declare(strict_types=1);
 namespace Fusonic\FrameworkBundle\Tests\Unit\Domain\Id;
 
 use Fusonic\FrameworkBundle\Domain\Id\UuidEntityId;
+use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Uid\UuidV4;
 use Symfony\Component\Uid\UuidV7;
 
+#[IgnoreDeprecations]
 final class UuidEntityIdTest extends TestCase
 {
     public function testCreateWithoutValue(): void

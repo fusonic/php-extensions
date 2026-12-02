@@ -11,6 +11,22 @@ parameters:
         param: 100
         property: 100
         constant: 100
+    ignoreErrors:
+        # The file-level trigger_deprecation() calls of deprecated classes reference their own class
+        -
+            identifier: classConstant.deprecatedClass
+            paths:
+                - src/Domain/Id/UuidEntityId.php
+                - src/Infrastructure/Doctrine/Types/UuidEntityIdType.php
+        # UuidEntityId and related classes are deprecated since 1.1, but still registered and tested until removal
+        -
+            message: '#deprecated class Fusonic\\FrameworkBundle\\#'
+            paths:
+                - config/services.php
+                - tests/Unit/Domain/Id/UuidEntityIdTest.php
+                - tests/Unit/Infrastructure/Doctrine/Types/UuidEntityIdTypeTest.php
+                - tests/Unit/Infrastructure/Normalizer/UuidEntityIdNormalizerTest.php
+                - tests/Unit/Infrastructure/Resolver/UuidEntityIdValueResolverTest.php
 
 includes:
     - vendor/phpstan/phpstan-deprecation-rules/rules.neon
