@@ -102,6 +102,9 @@ public function getName(): string
 and stores the RFC 4122 string representation, so the stored data does not change. Unlike
 `Symfony\Bridge\Doctrine\Types\AbstractUidType` (which falls back to `BINARY(16)`) it never stores UIDs in binary form.
 
+Empty strings are now converted to `null`: `UuidEntityIdType` rejected `''` with a `ConversionException`, whereas
+`AbstractUidType` inherits the behaviour of `Symfony\Bridge\Doctrine\Types\AbstractUidType`, which maps `''` to `null`.
+
 On `doctrine/dbal` 4.x **no database migration is needed**. On `doctrine/dbal` 3.x, `AbstractUidType` requires a type
 comment (`requiresSQLCommentHint()` returns `true`), whereas `UuidEntityIdType` did not. Unless type comments are
 disabled (`disable_type_comments`), `doctrine:migrations:diff` therefore generates a migration that adds a `(DC2Type:…)`
