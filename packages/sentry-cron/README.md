@@ -21,6 +21,14 @@ Use composer to install the library from packagist.
 composer require fusonic/sentry-cron
 ```
 
+### Optional features
+
+Some features depend on packages that are not installed together with the library. Install the ones you need:
+
+| Feature                                                                 | Packages            |
+|-------------------------------------------------------------------------|---------------------|
+| [Async events](#async-events) (`SentryAsyncCheckInMessengerSubscriber`) | `symfony/messenger` |
+
 ## Configuration
 
 ```yaml
