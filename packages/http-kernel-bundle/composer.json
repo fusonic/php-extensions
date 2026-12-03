@@ -1,8 +1,8 @@
 {
     "name": "fusonic/http-kernel-bundle",
     "description": "Symfony bundle with extensions for Symfony's HttpKernel",
-    "version": "1.7.3",
-    "type": "library",
+    "version": "1.8.0",
+    "type": "symfony-bundle",
     "license": "MIT",
     "authors": [
         {
@@ -26,6 +26,7 @@
         "phpdocumentor/reflection-docblock": "^5.3",
         "symfony/config": "^6.4 || ^7.3 || ^8.0",
         "symfony/dependency-injection": "^6.4 || ^7.3 || ^8.0",
+        "symfony/http-foundation": "^6.4 || ^7.3 || ^8.0",
         "symfony/http-kernel": "^6.4 || ^7.3 || ^8.0",
         "symfony/property-access": "^6.4 || ^7.3 || ^8.0",
         "symfony/property-info": "^6.4 || ^7.3 || ^8.0",

@@ -32,7 +32,7 @@ declare(strict_types=1);
 
 return [
     # ...
-    Fusonic\HttpKernelBundle\HttpKernelBundle::class => ['all' => true],
+    Fusonic\HttpKernelBundle\FusonicHttpKernelBundle::class => ['all' => true],
 ];
 ```
 
