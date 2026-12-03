@@ -71,6 +71,9 @@ final readonly class PropertyExtractor
         return $propertiesWithoutIgnoreAttribute;
     }
 
+    /**
+     * @return Type<mixed>|null
+     */
     public function extractMethodReturnType(\ReflectionMethod $method): ?Type
     {
         try {
@@ -89,6 +92,11 @@ final readonly class PropertyExtractor
         return $returnType;
     }
 
+    /**
+     * @param Type<mixed> $returnType
+     *
+     * @return Type<mixed>|null
+     */
     public function extractCollectionReturnType(Type $returnType): ?Type
     {
         $returnType = $this->unwrapNullable($returnType);
@@ -120,6 +128,9 @@ final readonly class PropertyExtractor
         return null;
     }
 
+    /**
+     * @param Type<mixed> $type
+     */
     public function getTypeName(Type $type): ?string
     {
         // EnumType and BackedEnumType extend ObjectType, so they are covered here too.
@@ -157,11 +168,21 @@ final readonly class PropertyExtractor
         );
     }
 
+    /**
+     * @param Type<mixed> $type
+     *
+     * @return Type<mixed>
+     */
     private function unwrapNullable(Type $type): Type
     {
         return $type instanceof NullableType ? $type->getWrappedType() : $type;
     }
 
+    /**
+     * @param Type<mixed> $type
+     *
+     * @return Type<mixed>
+     */
     private function assertSingleType(Type $type): Type
     {
         if ($type instanceof UnionType) {
