@@ -4,6 +4,10 @@ messenger_mailer:
 framework:
     test: true
     http_method_override: false
+    # Since symfony/mailer 8.2 the mailer.message_logger_listener, which the mailer assertions read, is only
+    # registered with the profiler or the test client; collecting must stay enabled for it to log messages.
+    profiler:
+        collect: true
     mailer:
         dsn: 'null://null'
 
