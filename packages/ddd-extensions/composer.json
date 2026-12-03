@@ -44,7 +44,7 @@
     },
     "conflict": {
         "doctrine/dbal": "<3.9 || >=4.0,<4.2",
-        "doctrine/orm": "<3.2",
+        "doctrine/orm": "<3.5",
         "nelmio/api-doc-bundle": "<5.9.2",
         "symfony/messenger": "<6.4 || >=7.0,<7.3",
         "symfony/serializer": "<6.4 || >=7.0,<7.3"

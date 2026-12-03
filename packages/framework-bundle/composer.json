@@ -49,7 +49,7 @@
         "doctrine/dbal": "<3.9 || >=4.0,<4.2",
         "doctrine/doctrine-bundle": "<2.13",
         "doctrine/doctrine-fixtures-bundle": "<3.7 || >=4.0,<4.1",
-        "doctrine/orm": "<3.2",
+        "doctrine/orm": "<3.5",
         "fakerphp/faker": "<1.24",
         "nelmio/api-doc-bundle": "<5.9.2",
         "symfony/doctrine-bridge": "<6.4 || >=7.0,<7.3",

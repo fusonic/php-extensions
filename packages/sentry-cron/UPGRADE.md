@@ -12,4 +12,4 @@ relied on the library to install the package, require it yourself before updatin
 composer require symfony/messenger
 ```
 
-The supported versions stay the same (Symfony 6.4 or 7.3+) and are enforced via `conflict`.
+The supported versions stay the same (Symfony 6.4, 7.3+ or 8) and are enforced via `conflict`.

@@ -6,7 +6,7 @@
   (`doctrine/orm`, `symfony/messenger`, `symfony/serializer` and `nelmio/api-doc-bundle`), it is not installed together
   with the library: require it yourself if you use the feature. See [Optional features](README.md#optional-features).
 - The minimum versions of these packages are now enforced via `conflict`: `doctrine/dbal` 3.9 or 4.2+,
-  `doctrine/orm` 3.2, `nelmio/api-doc-bundle` 5.9.2, and Symfony 6.4 or 7.3+ for `symfony/messenger` and
+  `doctrine/orm` 3.5, `nelmio/api-doc-bundle` 5.9.2, and Symfony 6.4, 7.3+ or 8 for `symfony/messenger` and
   `symfony/serializer`. Composer refuses to install this version together with older ones, so update them first if
   needed.
 

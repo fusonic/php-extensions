@@ -33,7 +33,7 @@ composer require fusonic/framework-bundle
 
 Requirements:
 - PHP 8.4+
-- Symfony 6.4+
+- Symfony 6.4, 7.3+ or 8
 
 ### Optional features
 
@@ -54,6 +54,9 @@ regular dependencies.
 
 Services for these features are registered automatically: the domain event dispatching once DoctrineBundle is enabled
 and `doctrine/orm` is installed, the API documentation once NelmioApiDocBundle is enabled.
+
+The bundle does not install `symfony/security-bundle`. If your application uses Symfony Security (firewalls, access
+control), require it yourself.
 
 In case Symfony did not add the bundle to the bundle configuration, add the following (by default, located in
 `config/bundles.php`):

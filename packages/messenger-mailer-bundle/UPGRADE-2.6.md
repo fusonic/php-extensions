@@ -10,4 +10,4 @@ it yourself before updating:
 composer require symfony/twig-bridge
 ```
 
-The supported versions stay the same (Symfony 6.4 or 7.3+) and are enforced via `conflict`.
+The supported versions stay the same (Symfony 6.4, 7.3+ or 8) and are enforced via `conflict`.

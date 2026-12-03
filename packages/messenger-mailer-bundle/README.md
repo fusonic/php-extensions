@@ -37,7 +37,7 @@ composer require fusonic/messenger-mailer-bundle
 Requirements:
 
 - PHP 8.4+
-- Symfony 6.4+
+- Symfony 6.4, 7.3+ or 8
 
 ### Optional features
 
