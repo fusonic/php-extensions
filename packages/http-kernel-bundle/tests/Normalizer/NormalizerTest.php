@@ -52,8 +52,9 @@ final class NormalizerTest extends TestCase
             $result['violations'][0]['template']
         );
         self::assertSame('"Bernhard"', $result['violations'][0]['parameters']['{{ value }}']);
-        self::assertSame('10', $result['violations'][0]['parameters']['{{ limit }}']);
-        self::assertSame('8', $result['violations'][0]['parameters']['{{ value_length }}']);
+        // symfony/validator 8.2 passes these parameters as int, older versions as string.
+        self::assertSame('10', (string) $result['violations'][0]['parameters']['{{ limit }}']);
+        self::assertSame('8', (string) $result['violations'][0]['parameters']['{{ value_length }}']);
         self::assertSame('urn:uuid:9ff3fdc4-b214-49db-8718-39c315e33d45', $result['violations'][0]['type']);
         self::assertSame('TOO_SHORT_ERROR', $result['violations'][0]['errorName']);
     }
