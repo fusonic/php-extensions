@@ -23,6 +23,18 @@ Use composer to install the lib from packagist.
 composer require fusonic/ddd-extensions
 ```
 
+### Optional features
+
+The domain model classes have no dependencies. The integrations depend on packages that are not installed together
+with the library. Install the ones you need:
+
+| Feature                                                       | Packages                            |
+|---------------------------------------------------------------|-------------------------------------|
+| `ValueObjectType` Doctrine type                               | `doctrine/dbal`                     |
+| Dispatching domain events with `DomainEventLifecycleListener` | `doctrine/orm`, `symfony/messenger` |
+| Serializing entity IDs with `EntityIdNormalizer`              | `symfony/serializer`                |
+| Documenting entity IDs with `EntityIdDescriber`               | `nelmio/api-doc-bundle`             |
+
 ## Configuration
 
 ```yaml

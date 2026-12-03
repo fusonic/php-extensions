@@ -1,7 +1,7 @@
 {
     "name": "fusonic/ddd-extensions",
     "license": "MIT",
-    "version": "3.2.0",
+    "version": "3.3.0",
     "description": "Symfony domain-driven design building blocks for usage with Doctrine ORM.",
     "type": "library",
     "authors": [
@@ -24,6 +24,7 @@
         "php": ">=8.4"
     },
     "require-dev": {
+        "doctrine/dbal": "^3.9 || ^4.2",
         "doctrine/orm": "^3.5",
         "friendsofphp/php-cs-fixer": "^3.95",
         "infection/infection": "^0.35",
@@ -42,13 +43,18 @@
         "tomasvotruba/type-coverage": "^2.3"
     },
     "conflict": {
-        "nelmio/api-doc-bundle": "<5.9.2"
+        "doctrine/dbal": "<3.9 || >=4.0,<4.2",
+        "doctrine/orm": "<3.2",
+        "nelmio/api-doc-bundle": "<5.9.2",
+        "symfony/messenger": "<6.4 || >=7.0,<7.3",
+        "symfony/serializer": "<6.4 || >=7.0,<7.3"
     },
     "suggest": {
-        "doctrine/orm": "^3.2",
-        "symfony/messenger": "^6.4 || ^7.3 || ^8.0",
-        "symfony/serializer": "^6.4 || ^7.3 || ^8.0",
-        "nelmio/api-doc-bundle": "^5.9.2"
+        "doctrine/dbal": "To use ValueObjectType",
+        "doctrine/orm": "To dispatch domain events with DomainEventLifecycleListener",
+        "nelmio/api-doc-bundle": "To document entity IDs with EntityIdDescriber",
+        "symfony/messenger": "To dispatch domain events with DomainEventLifecycleListener",
+        "symfony/serializer": "To use EntityIdNormalizer"
     },
     "scripts": {
         "infection": "XDEBUG_MODE=coverage vendor/bin/infection",

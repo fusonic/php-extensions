@@ -1,5 +1,15 @@
 # UPGRADE
 
+## Upgrade from `3.2` to `3.3`
+
+- `doctrine/dbal` is now listed as an optional dependency for `ValueObjectType`. Like the other integrations
+  (`doctrine/orm`, `symfony/messenger`, `symfony/serializer` and `nelmio/api-doc-bundle`), it is not installed together
+  with the library: require it yourself if you use the feature. See [Optional features](README.md#optional-features).
+- The minimum versions of these packages are now enforced via `conflict`: `doctrine/dbal` 3.9 or 4.2+,
+  `doctrine/orm` 3.2, `nelmio/api-doc-bundle` 5.9.2, and Symfony 6.4 or 7.3+ for `symfony/messenger` and
+  `symfony/serializer`. Composer refuses to install this version together with older ones, so update them first if
+  needed.
+
 ## Upgrade from `2.0.0` to `3.0.0`
 - Assert/validation has been extracted from this bundle and has been moved to https://github.com/fusonic/php-assert.
 
