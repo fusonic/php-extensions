@@ -1,7 +1,7 @@
 {
     "name": "fusonic/messenger-mailer-bundle",
     "license": "MIT",
-    "version": "2.5.2",
+    "version": "2.6.0",
     "description": "Symfony bundle for asynchronous e-mails with attachments through Symfony Messenger.",
     "type": "symfony-bundle",
     "authors": [
@@ -34,6 +34,7 @@
         "phpunit/phpunit": "^13.4",
         "rector/rector": "^2.2",
         "symfony/framework-bundle": "^6.4.3 || ^7.3 || ^8.0",
+        "symfony/twig-bridge": "^6.4 || ^7.3 || ^8.0",
         "tomasvotruba/type-coverage": "^2.3"
     },
     "require": {
@@ -45,8 +46,13 @@
         "symfony/messenger": "^6.4.3 || ^7.3 || ^8.0",
         "symfony/filesystem": "^6.4 || ^7.3 || ^8.0",
         "symfony/yaml": "^6.4 || ^7.3 || ^8.0",
-        "symfony/mailer": "^6.4 || ^7.3 || ^8.0",
-        "symfony/twig-bridge": "^6.4 || ^7.3 || ^8.0"
+        "symfony/mailer": "^6.4 || ^7.3 || ^8.0"
+    },
+    "conflict": {
+        "symfony/twig-bridge": "<6.4 || >=7.0,<7.3"
+    },
+    "suggest": {
+        "symfony/twig-bridge": "To use TemplatedAttachmentEmail"
     },
     "scripts": {
         "infection": "XDEBUG_MODE=coverage vendor/bin/infection",

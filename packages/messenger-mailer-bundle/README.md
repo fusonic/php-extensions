@@ -37,7 +37,16 @@ composer require fusonic/messenger-mailer-bundle
 Requirements:
 
 - PHP 8.4+
-- Symfony 6.2+
+- Symfony 6.4+
+
+### Optional features
+
+`TemplatedAttachmentEmail` extends Twig's `TemplatedEmail` and needs `symfony/twig-bridge`, which is not installed
+together with the bundle. Install it if you use that class:
+
+| Feature                    | Packages              |
+|----------------------------|-----------------------|
+| `TemplatedAttachmentEmail` | `symfony/twig-bridge` |
 
 In case Symfony did not add the bundle to the bundle configuration, add the following (by default located in `config/bundles.php`):
 
