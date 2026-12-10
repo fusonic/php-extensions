@@ -30,31 +30,28 @@ class ConstraintViolationErrorHandler implements ErrorHandlerInterface
     {
         if ($ex instanceof InvalidEnumException && enum_exists($ex->enumClass)) {
             return ConstraintViolationException::fromConstraintViolation(
-                new InvalidEnumConstraintViolation($ex->enumClass, $ex->data, $ex->propertyPath),
-                $ex,
+                new InvalidEnumConstraintViolation($ex->enumClass, $ex->data, $ex->propertyPath)
             );
         }
 
         if ($ex instanceof NotNormalizableValueException) {
             return ConstraintViolationException::fromConstraintViolation(
-                new NotNormalizableValueConstraintViolation($ex, $data, $className),
-                $ex,
+                new NotNormalizableValueConstraintViolation($ex, $data, $className)
             );
         }
 
         if ($ex instanceof MissingConstructorArgumentsException) {
             return ConstraintViolationException::fromConstraintViolation(
-                new MissingConstructorArgumentsConstraintViolation($ex),
-                $ex,
+                new MissingConstructorArgumentsConstraintViolation($ex)
             );
         }
 
         if ($ex instanceof \ArgumentCountError) {
-            return ConstraintViolationException::fromConstraintViolation(new ArgumentCountConstraintViolation($ex), $ex);
+            return ConstraintViolationException::fromConstraintViolation(new ArgumentCountConstraintViolation($ex));
         }
 
         if ($ex instanceof \TypeError) {
-            return ConstraintViolationException::fromConstraintViolation(new TypeConstraintViolation($ex), $ex);
+            return ConstraintViolationException::fromConstraintViolation(new TypeConstraintViolation($ex));
         }
 
         return $ex;

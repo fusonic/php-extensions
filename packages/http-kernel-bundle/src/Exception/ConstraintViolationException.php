@@ -18,17 +18,17 @@ use Symfony\Component\Validator\ConstraintViolationListInterface;
  * to throw this exception with the results of calling `validate` on the
  * validator ({@see \Symfony\Component\Validator\Validator\ValidatorInterface}).
  *
- * The message lists each violation as `<property path>: <message>` (as the `detail` of the normalized response),
- * joined with `; `. It does not contain the invalid values, as they may hold personal data.
+ * The message lists each violation as `<property path>: <message>` (as the `detail` of the normalized response, but
+ * without a name converter), joined with `; `. It does not contain the invalid values, as they may hold personal data.
+ * Property paths can still contain keys sent by the client, e.g. `recipients[jane.doe@example.com]` for an array
+ * validated with `All`.
  */
 class ConstraintViolationException extends \RuntimeException
 {
     public const string NAME = 'ConstraintViolation';
 
-    public function __construct(
-        private readonly ConstraintViolationListInterface $constraintViolationList,
-        ?\Throwable $previous = null,
-    ) {
+    public function __construct(private readonly ConstraintViolationListInterface $constraintViolationList)
+    {
         $messages = [];
 
         foreach ($constraintViolationList as $constraintViolation) {
@@ -37,7 +37,7 @@ class ConstraintViolationException extends \RuntimeException
             $messages[] = $prefix.$constraintViolation->getMessage();
         }
 
-        parent::__construct(\sprintf('%s: %s', self::NAME, implode('; ', $messages)), previous: $previous);
+        parent::__construct(\sprintf('%s: %s', self::NAME, implode('; ', $messages)));
     }
 
     public function getConstraintViolationList(): ConstraintViolationListInterface
@@ -45,10 +45,8 @@ class ConstraintViolationException extends \RuntimeException
         return $this->constraintViolationList;
     }
 
-    public static function fromConstraintViolation(
-        ConstraintViolationInterface $constraintViolation,
-        ?\Throwable $previous = null,
-    ): self {
-        return new self(new ConstraintViolationList([$constraintViolation]), $previous);
+    public static function fromConstraintViolation(ConstraintViolationInterface $constraintViolation): self
+    {
+        return new self(new ConstraintViolationList([$constraintViolation]));
     }
 }

@@ -37,7 +37,6 @@ class ArgumentCountConstraintViolation extends ConstraintViolation
             throw $error;
         }
 
-        // Get the first missing constructor argument
         if (!class_exists($matches[1])) {
             throw $error;
         }
@@ -47,18 +46,15 @@ class ArgumentCountConstraintViolation extends ConstraintViolation
         $constructor = $class->getConstructor();
         $parameters = $constructor?->getParameters() ?? [];
 
-        $propertyPath = null;
+        // Arguments are passed in order, so the first missing one is the parameter after the passed ones
+        $parameter = $parameters[(int) $matches[2]] ?? null;
 
-        foreach ($parameters as $parameter) {
-            if (!$parameter->isOptional()) {
-                $propertyPath = $parameter->getName();
-            }
-        }
-
-        // If no propertyPath is found throw the exception up
-        if (null === $propertyPath) {
+        // If no required parameter is found throw the exception up
+        if (null === $parameter || $parameter->isOptional()) {
             throw $error;
         }
+
+        $propertyPath = $parameter->getName();
 
         $constraint = new NotNull();
 

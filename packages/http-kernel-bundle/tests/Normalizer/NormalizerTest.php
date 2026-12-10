@@ -87,7 +87,6 @@ final class NormalizerTest extends TestCase
             $exception->getMessage()
         );
         self::assertSame('ConstraintViolation: '.str_replace("\n", '; ', $result['detail']), $exception->getMessage());
-        self::assertNull($exception->getPrevious());
     }
 
     public function testValidationErrorWithCodeWithoutErrorName(): void

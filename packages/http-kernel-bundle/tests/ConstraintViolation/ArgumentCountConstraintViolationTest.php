@@ -13,6 +13,8 @@ use Fusonic\HttpKernelBundle\ConstraintViolation\ArgumentCountConstraintViolatio
 use Fusonic\HttpKernelBundle\Exception\ConstraintViolationException;
 use Fusonic\HttpKernelBundle\Normalizer\ConstraintViolationExceptionNormalizer;
 use Fusonic\HttpKernelBundle\Tests\Dto\DummyClassA;
+use Fusonic\HttpKernelBundle\Tests\Dto\DummyClassB;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Serializer\Normalizer\ConstraintViolationListNormalizer;
 
@@ -48,5 +50,34 @@ final class ArgumentCountConstraintViolationTest extends TestCase
         self::assertSame([], $result['violations'][0]['parameters']);
         self::assertSame('urn:uuid:ad32d13f-c3d4-423b-909a-857b961eb720', $result['violations'][0]['type']);
         self::assertSame('IS_NULL_ERROR', $result['violations'][0]['errorName']);
+    }
+
+    /**
+     * @param list<mixed> $arguments
+     */
+    #[DataProvider('firstMissingArgumentData')]
+    public function testPropertyPathIsFirstMissingArgument(array $arguments, string $expectedPropertyPath): void
+    {
+        $error = null;
+
+        try {
+            $testClassName = DummyClassB::class;
+            new $testClassName(...$arguments);
+        } catch (\ArgumentCountError $ex) {
+            $error = $ex;
+        }
+
+        self::assertNotNull($error);
+
+        $constraintViolation = new ArgumentCountConstraintViolation($error);
+
+        self::assertSame($expectedPropertyPath, $constraintViolation->getPropertyPath());
+    }
+
+    public static function firstMissingArgumentData(): \Generator
+    {
+        yield 'no argument passed' => [[], 'requiredArgument'];
+
+        yield 'first argument passed' => [[1], 'secondArgument'];
     }
 }

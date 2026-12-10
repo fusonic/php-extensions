@@ -17,7 +17,6 @@ use Fusonic\HttpKernelBundle\ConstraintViolation\NotNormalizableValueConstraintV
 use Fusonic\HttpKernelBundle\ConstraintViolation\TypeConstraintViolation;
 use Fusonic\HttpKernelBundle\Controller\RequestDtoResolver;
 use Fusonic\HttpKernelBundle\Exception\ConstraintViolationException;
-use Fusonic\HttpKernelBundle\Exception\InvalidEnumException;
 use Fusonic\HttpKernelBundle\Normalizer\ConstraintViolationExceptionNormalizer;
 use Fusonic\HttpKernelBundle\Normalizer\DecoratedBackedEnumNormalizer;
 use Fusonic\HttpKernelBundle\Provider\ContextAwareProviderInterface;
@@ -42,8 +41,6 @@ use Symfony\Component\PropertyInfo\Extractor\PhpDocExtractor;
 use Symfony\Component\PropertyInfo\Extractor\ReflectionExtractor;
 use Symfony\Component\PropertyInfo\PropertyInfoExtractor;
 use Symfony\Component\Serializer\Encoder\JsonEncoder;
-use Symfony\Component\Serializer\Exception\MissingConstructorArgumentsException;
-use Symfony\Component\Serializer\Exception\NotNormalizableValueException;
 use Symfony\Component\Serializer\Normalizer\ArrayDenormalizer;
 use Symfony\Component\Serializer\Normalizer\BackedEnumNormalizer;
 use Symfony\Component\Serializer\Normalizer\ConstraintViolationListNormalizer;
@@ -517,15 +514,10 @@ final class RequestDtoResolverTest extends TestCase
      * @param array<mixed> $data
      * @param class-string $dtoClass
      * @param class-string $expectedViolationClass
-     * @param class-string $expectedPreviousClass
      */
     #[DataProvider('errorTestData')]
-    public function testConstraintViolationErrors(
-        array $data,
-        string $dtoClass,
-        string $expectedViolationClass,
-        string $expectedPreviousClass,
-    ): void {
+    public function testConstraintViolationErrors(array $data, string $dtoClass, string $expectedViolationClass): void
+    {
         $data = $this->encodeToJson($data);
         $request = new Request([], [], [], [], [], ['CONTENT_TYPE' => 'application/json'], $data);
         $request->setMethod(Request::METHOD_POST);
@@ -549,7 +541,6 @@ final class RequestDtoResolverTest extends TestCase
 
         self::assertCount(1, $violations);
         self::assertInstanceOf($expectedViolationClass, $violations->get(0));
-        self::assertInstanceOf($expectedPreviousClass, $exception->getPrevious());
     }
 
     public function testMissingConstructorArgument(): void
@@ -576,7 +567,6 @@ final class RequestDtoResolverTest extends TestCase
             'ConstraintViolation: $requiredArgument: This value should not be null.',
             $exception->getMessage()
         );
-        self::assertInstanceOf(MissingConstructorArgumentsException::class, $exception->getPrevious());
     }
 
     public function testTypeError(): void
@@ -604,7 +594,6 @@ final class RequestDtoResolverTest extends TestCase
         self::assertCount(1, $violations);
         self::assertInstanceOf(TypeConstraintViolation::class, $violations->get(0));
         self::assertSame('ConstraintViolation: requiredArgument: This value should be of type int.', $exception->getMessage());
-        self::assertInstanceOf(\TypeError::class, $exception->getPrevious());
     }
 
     public function testIntegerRouteParameterTypeError(): void
@@ -703,56 +692,48 @@ final class RequestDtoResolverTest extends TestCase
             [],
             DummyClassA::class,
             ArgumentCountConstraintViolation::class,
-            \ArgumentCountError::class,
         ];
 
         yield [
             ['requiredArgument' => 'test'],
             DummyClassA::class,
             NotNormalizableValueConstraintViolation::class,
-            NotNormalizableValueException::class,
         ];
 
         yield [
             ['nonExistingArgument' => 1],
             DummyClassA::class,
             MissingConstructorArgumentsConstraintViolation::class,
-            MissingConstructorArgumentsException::class,
         ];
 
         yield [
             ['requiredArgument' => 1, 'items' => null],
             ArrayDto::class,
             NotNormalizableValueConstraintViolation::class,
-            NotNormalizableValueException::class,
         ];
 
         yield [
             ['items' => null],
             IntArrayDto::class,
             NotNormalizableValueConstraintViolation::class,
-            NotNormalizableValueException::class,
         ];
 
         yield [
             ['objectArgument' => ['requiredArgument' => null]],
             NestedDto::class,
             NotNormalizableValueConstraintViolation::class,
-            NotNormalizableValueException::class,
         ];
 
         yield [
             ['objectArgument' => null],
             NestedDto::class,
             MissingConstructorArgumentsConstraintViolation::class,
-            MissingConstructorArgumentsException::class,
         ];
 
         yield [
             ['exampleEnum' => 'WRONG_CHOICE'],
             EnumDto::class,
             InvalidEnumConstraintViolation::class,
-            InvalidEnumException::class,
         ];
     }
 
