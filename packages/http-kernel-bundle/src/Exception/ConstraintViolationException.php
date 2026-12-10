@@ -18,10 +18,11 @@ use Symfony\Component\Validator\ConstraintViolationListInterface;
  * to throw this exception with the results of calling `validate` on the
  * validator ({@see \Symfony\Component\Validator\Validator\ValidatorInterface}).
  *
- * The message lists each violation as `<property path>: <message>`, joined with `; `, like the `detail` of the normalized
- * response but with the PHP property names (no name converter). It adds no invalid values, as they may hold personal
- * data. Violation messages with value placeholders (e.g. `{{ value }}`) still contain them, and property paths can
- * contain keys sent by the client, e.g. `recipients[jane.doe@example.com]` for an array validated with `All`.
+ * The message lists each violation as `` `<property path>`: <message> `` (without the path when it is empty), joined with
+ * `; `. It uses the PHP property names, as the serializer's name converter is only applied to the normalized response.
+ * It adds no invalid values, as they may hold personal data. Violation messages with value placeholders
+ * (e.g. `{{ value }}`) still contain them, and property paths can contain keys sent by the client,
+ * e.g. `recipients[jane.doe@example.com]` for an array validated with `All`.
  */
 class ConstraintViolationException extends \RuntimeException
 {
@@ -33,7 +34,7 @@ class ConstraintViolationException extends \RuntimeException
 
         foreach ($constraintViolationList as $constraintViolation) {
             $propertyPath = $constraintViolation->getPropertyPath();
-            $prefix = '' !== $propertyPath ? \sprintf('%s: ', $propertyPath) : '';
+            $prefix = '' !== $propertyPath ? \sprintf('`%s`: ', $propertyPath) : '';
             $messages[] = $prefix.$constraintViolation->getMessage();
         }
 

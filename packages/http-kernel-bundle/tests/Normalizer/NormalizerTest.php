@@ -61,10 +61,9 @@ final class NormalizerTest extends TestCase
         self::assertSame('TOO_SHORT_ERROR', $result['violations'][0]['errorName']);
     }
 
-    public function testMessageContainsPropertyPathsLikeResponseDetail(): void
+    public function testMessageContainsPropertyPaths(): void
     {
         $validator = Validation::createValidator();
-        $normalizer = new ConstraintViolationExceptionNormalizer(new ConstraintViolationListNormalizer());
 
         $violations = $validator->validate(
             ['name' => '', 'address' => ['street' => 'Bernhard']],
@@ -78,15 +77,13 @@ final class NormalizerTest extends TestCase
         );
 
         $exception = new ConstraintViolationException($violations);
-        $result = $normalizer->normalize($exception);
 
         self::assertSame(
-            'ConstraintViolation: [name]: This value should not be blank.; '
-            .'[address][street]: This value is too short. It should have 10 characters or more.; '
+            'ConstraintViolation: `[name]`: This value should not be blank.; '
+            .'`[address][street]`: This value is too short. It should have 10 characters or more.; '
             .'This collection should contain 1 element or less.',
             $exception->getMessage()
         );
-        self::assertSame('ConstraintViolation: '.str_replace("\n", '; ', $result['detail']), $exception->getMessage());
     }
 
     public function testValidationErrorWithCodeWithoutErrorName(): void

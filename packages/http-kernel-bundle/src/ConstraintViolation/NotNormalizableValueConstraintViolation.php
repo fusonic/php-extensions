@@ -39,7 +39,7 @@ class NotNormalizableValueConstraintViolation extends ConstraintViolation
 
             $invalidValue = $matches[4];
             $expectedType = $matches[3];
-            $propertyPath = $matches[1];
+            $propertyPath = $exception->getPath() ?? $matches[1];
         } elseif (str_starts_with($message, 'Failed to denormalize attribute')) {
             $pattern = '/Failed to denormalize attribute "(\w+)" value for class "(.+)": Expected argument of type "(.+)", "(.+)" given/';
             preg_match($pattern, $message, $matches);
@@ -50,7 +50,7 @@ class NotNormalizableValueConstraintViolation extends ConstraintViolation
 
             $invalidValue = $matches[4];
             $expectedType = $matches[3];
-            $propertyPath = $matches[1];
+            $propertyPath = $exception->getPath() ?? $matches[1];
         } elseif (str_starts_with($message, 'Data expected to be')) {
             $pattern = '/Data expected to be "(.+)", (.+) given\./';
 

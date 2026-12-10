@@ -99,7 +99,7 @@ final class RequestDtoResolverTest extends TestCase
     {
         $this->expectException(ConstraintViolationException::class);
         $this->expectExceptionMessageIs(
-            'ConstraintViolation: int: This value should not be null.; string: This value should not be null.'
+            'ConstraintViolation: `int`: This value should not be null.; `string`: This value should not be null.'
         );
 
         $data = $this->encodeToJson([
@@ -236,7 +236,7 @@ final class RequestDtoResolverTest extends TestCase
         $generator = $resolver->resolve($request, $argument);
 
         $this->expectException(ConstraintViolationException::class);
-        $this->expectExceptionMessageIs('ConstraintViolation: exampleEnum: The value you selected is not a valid choice.');
+        $this->expectExceptionMessageIs('ConstraintViolation: `exampleEnum`: The value you selected is not a valid choice.');
 
         $generator->current();
     }
@@ -253,7 +253,7 @@ final class RequestDtoResolverTest extends TestCase
         $generator = $resolver->resolve($request, $argument);
 
         $this->expectException(ConstraintViolationException::class);
-        $this->expectExceptionMessageIs('ConstraintViolation: exampleEnum: The value you selected is not a valid choice.');
+        $this->expectExceptionMessageIs('ConstraintViolation: `exampleEnum`: The value you selected is not a valid choice.');
 
         $generator->current();
     }
@@ -272,7 +272,7 @@ final class RequestDtoResolverTest extends TestCase
         $generator = $resolver->resolve($request, $argument);
 
         $this->expectException(ConstraintViolationException::class);
-        $this->expectExceptionMessageIs('ConstraintViolation: exampleEnum: The value you selected is not a valid choice.');
+        $this->expectExceptionMessageIs('ConstraintViolation: `exampleEnum`: The value you selected is not a valid choice.');
         $generator->current();
     }
 
@@ -441,7 +441,7 @@ final class RequestDtoResolverTest extends TestCase
     {
         $this->expectException(ConstraintViolationException::class);
         $this->expectExceptionMessageIs(
-            'ConstraintViolation: float: This value should be of type float.'
+            'ConstraintViolation: `float`: This value should be of type float.'
         );
 
         $data = $this->encodeToJson([
@@ -564,7 +564,7 @@ final class RequestDtoResolverTest extends TestCase
 
         self::assertInstanceOf(ConstraintViolationException::class, $exception);
         self::assertSame(
-            'ConstraintViolation: $requiredArgument: This value should not be null.',
+            'ConstraintViolation: `$requiredArgument`: This value should not be null.',
             $exception->getMessage()
         );
     }
@@ -593,7 +593,38 @@ final class RequestDtoResolverTest extends TestCase
 
         self::assertCount(1, $violations);
         self::assertInstanceOf(TypeConstraintViolation::class, $violations->get(0));
-        self::assertSame('ConstraintViolation: requiredArgument: This value should be of type int.', $exception->getMessage());
+        self::assertSame('ConstraintViolation: `requiredArgument`: This value should be of type int.', $exception->getMessage());
+    }
+
+    public function testNotNormalizableValueInNestedObjectHasNestedPropertyPath(): void
+    {
+        $data = $this->encodeToJson(['objectArgument' => ['requiredArgument' => 'test']]);
+        $request = new Request([], [], [], [], [], ['CONTENT_TYPE' => 'application/json'], $data);
+        $request->setMethod(Request::METHOD_POST);
+
+        $argument = $this->createArgumentMetadata(NestedDto::class, [new FromRequest()]);
+
+        $resolver = new RequestDtoResolver($this->getDenormalizer(), $this->getValidator());
+        $generator = $resolver->resolve($request, $argument);
+
+        $exception = null;
+
+        try {
+            $generator->current();
+        } catch (\Throwable $e) {
+            $exception = $e;
+        }
+
+        self::assertInstanceOf(ConstraintViolationException::class, $exception);
+        $violations = $exception->getConstraintViolationList();
+
+        self::assertCount(1, $violations);
+        self::assertInstanceOf(NotNormalizableValueConstraintViolation::class, $violations->get(0));
+        self::assertSame('objectArgument.requiredArgument', $violations->get(0)->getPropertyPath());
+        self::assertSame(
+            'ConstraintViolation: `objectArgument.requiredArgument`: This value should be of type int.',
+            $exception->getMessage()
+        );
     }
 
     public function testIntegerRouteParameterTypeError(): void
@@ -611,7 +642,7 @@ final class RequestDtoResolverTest extends TestCase
         );
         $generator = $resolver->resolve($request, $argument);
 
-        $this->expectExceptionMessageIs('ConstraintViolation: requiredArgument: This value should be of type int.');
+        $this->expectExceptionMessageIs('ConstraintViolation: `requiredArgument`: This value should be of type int.');
 
         /* @var DummyClassA $dto */
         $generator->current();
@@ -656,7 +687,7 @@ final class RequestDtoResolverTest extends TestCase
 
         $this->expectException(ConstraintViolationException::class);
         $this->expectExceptionMessageIs(
-            'ConstraintViolation: id: This value should be of type string.'
+            'ConstraintViolation: `id`: This value should be of type string.'
         );
 
         $iterable->current();
