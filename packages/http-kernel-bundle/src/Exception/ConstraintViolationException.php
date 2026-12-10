@@ -18,10 +18,10 @@ use Symfony\Component\Validator\ConstraintViolationListInterface;
  * to throw this exception with the results of calling `validate` on the
  * validator ({@see \Symfony\Component\Validator\Validator\ValidatorInterface}).
  *
- * The message lists each violation as `<property path>: <message>` (as the `detail` of the normalized response, but
- * without a name converter), joined with `; `. It does not contain the invalid values, as they may hold personal data.
- * Property paths can still contain keys sent by the client, e.g. `recipients[jane.doe@example.com]` for an array
- * validated with `All`.
+ * The message lists each violation as `<property path>: <message>`, joined with `; `, like the `detail` of the normalized
+ * response but with the PHP property names (no name converter). It adds no invalid values, as they may hold personal
+ * data. Violation messages with value placeholders (e.g. `{{ value }}`) still contain them, and property paths can
+ * contain keys sent by the client, e.g. `recipients[jane.doe@example.com]` for an array validated with `All`.
  */
 class ConstraintViolationException extends \RuntimeException
 {

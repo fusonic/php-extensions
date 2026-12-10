@@ -12,8 +12,6 @@ namespace Fusonic\HttpKernelBundle\Exception;
 class InvalidEnumException extends \InvalidArgumentException
 {
     /**
-     * The message does not contain the invalid value, as it may hold personal data. Use `$data` to read it.
-     *
      * @param class-string<\UnitEnum>|string $enumClass
      */
     public function __construct(
@@ -21,6 +19,13 @@ class InvalidEnumException extends \InvalidArgumentException
         public readonly mixed $data,
         public readonly ?string $propertyPath,
     ) {
-        parent::__construct(\sprintf('Invalid enum value for %s.', $enumClass));
+        $data = match (true) {
+            \is_object($data) => $data::class,
+            \is_array($data) => 'array',
+            \is_resource($data) => 'resource',
+            default => (string) $data,
+        };
+
+        parent::__construct(\sprintf('Invalid enum value for %s: %s', $enumClass, $data));
     }
 }
