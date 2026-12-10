@@ -14,6 +14,8 @@ use Fusonic\HttpKernelBundle\Normalizer\ConstraintViolationExceptionNormalizer;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Serializer\Normalizer\ConstraintViolationListNormalizer;
+use Symfony\Component\Validator\Constraints\Collection;
+use Symfony\Component\Validator\Constraints\Count;
 use Symfony\Component\Validator\Constraints\File;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
@@ -57,6 +59,35 @@ final class NormalizerTest extends TestCase
         self::assertSame('8', (string) $result['violations'][0]['parameters']['{{ value_length }}']);
         self::assertSame('urn:uuid:9ff3fdc4-b214-49db-8718-39c315e33d45', $result['violations'][0]['type']);
         self::assertSame('TOO_SHORT_ERROR', $result['violations'][0]['errorName']);
+    }
+
+    public function testMessageContainsPropertyPathsLikeResponseDetail(): void
+    {
+        $validator = Validation::createValidator();
+        $normalizer = new ConstraintViolationExceptionNormalizer(new ConstraintViolationListNormalizer());
+
+        $violations = $validator->validate(
+            ['name' => '', 'address' => ['street' => 'Bernhard']],
+            [
+                new Collection([
+                    'name' => new NotBlank(),
+                    'address' => new Collection(['street' => new Length(min: 10)]),
+                ]),
+                new Count(max: 1),
+            ]
+        );
+
+        $exception = new ConstraintViolationException($violations);
+        $result = $normalizer->normalize($exception);
+
+        self::assertSame(
+            'ConstraintViolation: [name]: This value should not be blank.; '
+            .'[address][street]: This value is too short. It should have 10 characters or more.; '
+            .'This collection should contain 1 element or less.',
+            $exception->getMessage()
+        );
+        self::assertSame('ConstraintViolation: '.str_replace("\n", '; ', $result['detail']), $exception->getMessage());
+        self::assertNull($exception->getPrevious());
     }
 
     public function testValidationErrorWithCodeWithoutErrorName(): void

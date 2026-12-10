@@ -9,7 +9,6 @@ declare(strict_types=1);
 
 namespace Fusonic\HttpKernelBundle\Exception;
 
-use Symfony\Component\Validator\ConstraintViolation;
 use Symfony\Component\Validator\ConstraintViolationInterface;
 use Symfony\Component\Validator\ConstraintViolationList;
 use Symfony\Component\Validator\ConstraintViolationListInterface;
@@ -18,21 +17,27 @@ use Symfony\Component\Validator\ConstraintViolationListInterface;
  * Wraps a {@see ConstraintViolationListInterface} into an exception. The intended usage of this exception is
  * to throw this exception with the results of calling `validate` on the
  * validator ({@see \Symfony\Component\Validator\Validator\ValidatorInterface}).
+ *
+ * The message lists each violation as `<property path>: <message>` (as the `detail` of the normalized response),
+ * joined with `; `. It does not contain the invalid values, as they may hold personal data.
  */
 class ConstraintViolationException extends \RuntimeException
 {
     public const string NAME = 'ConstraintViolation';
 
-    public function __construct(private readonly ConstraintViolationListInterface $constraintViolationList)
-    {
+    public function __construct(
+        private readonly ConstraintViolationListInterface $constraintViolationList,
+        ?\Throwable $previous = null,
+    ) {
         $messages = [];
 
-        /** @var ConstraintViolation $constraintViolation */
         foreach ($constraintViolationList as $constraintViolation) {
-            $messages[] = $constraintViolation->getMessage();
+            $propertyPath = $constraintViolation->getPropertyPath();
+            $prefix = '' !== $propertyPath ? \sprintf('%s: ', $propertyPath) : '';
+            $messages[] = $prefix.$constraintViolation->getMessage();
         }
 
-        parent::__construct(\sprintf('%s: %s', self::NAME, implode('; ', $messages)));
+        parent::__construct(\sprintf('%s: %s', self::NAME, implode('; ', $messages)), previous: $previous);
     }
 
     public function getConstraintViolationList(): ConstraintViolationListInterface
@@ -40,8 +45,10 @@ class ConstraintViolationException extends \RuntimeException
         return $this->constraintViolationList;
     }
 
-    public static function fromConstraintViolation(ConstraintViolationInterface $constraintViolation): self
-    {
-        return new self(new ConstraintViolationList([$constraintViolation]));
+    public static function fromConstraintViolation(
+        ConstraintViolationInterface $constraintViolation,
+        ?\Throwable $previous = null,
+    ): self {
+        return new self(new ConstraintViolationList([$constraintViolation]), $previous);
     }
 }
