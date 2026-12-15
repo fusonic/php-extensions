@@ -49,7 +49,7 @@ shape can be documented automatically.
 
 ## Upgrading
 
-Please refer to the individual upgrade documentation in the root folder of the repository.
+Please refer to [UPGRADE.md](UPGRADE.md) for the changes between versions.
 
 > [!NOTE]
 > Please refer to [UPGRADE-1.0.md](UPGRADE-1.0.md) when upgrading from the `fusonic/http-kernel-extensions` package.
