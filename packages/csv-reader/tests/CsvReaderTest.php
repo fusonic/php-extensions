@@ -52,6 +52,28 @@ final class CsvReaderTest extends TestCase
         self::assertSame(1.11, $item->methodBackingField);
     }
 
+    public function testResourcePositionIsRestoredAfterEarlyBreak(): void
+    {
+        $stream = fopen('php://memory', 'w+');
+        self::assertIsResource($stream);
+        fwrite($stream, "metadata\n");
+        $start = ftell($stream);
+        self::assertIsInt($start);
+        $csv = file_get_contents(__DIR__.'/data/with_headers.csv');
+        self::assertIsString($csv);
+        fwrite($stream, $csv);
+        fseek($stream, $start);
+
+        $reader = new CsvReader($stream);
+        foreach ($reader->readObjects(WithHeadersModel::class) as $item) {
+            self::assertSame(1, $item->field);
+            break;
+        }
+
+        self::assertSame($start, ftell($stream));
+        fclose($stream);
+    }
+
     public function testReadWithHeadersAndIndexMapping(): void
     {
         $reader = new CsvReader(__DIR__.'/data/with_headers.csv');

@@ -43,47 +43,48 @@ class CsvReader
         /** @var int $resourcePosition */
         $resourcePosition = ftell($resource);
 
-        // Skip the BOM
-        if ($this->options->removeBOM) {
-            $this->skipBOM($resource);
-        }
-
-        // Read header
-        $header = null;
-
-        if ($this->options->hasHeaderRow) {
-            $header = fgetcsv(
-                stream: $resource,
-                length: 0,
-                separator: $this->options->delimiter,
-                enclosure: $this->options->enclosure,
-                escape: $this->options->escape
-            );
-
-            if (false === $header) {
-                throw new CsvReaderException('Cannot get line from file pointer and parse it for CSV fields.');
+        try {
+            // Skip the BOM
+            if ($this->options->removeBOM) {
+                $this->skipBOM($resource);
             }
-        }
 
-        // Build mapping
-        $mappingBuilder = new MappingBuilder();
-        $mapping = $mappingBuilder->build($header, $className);
+            // Read header
+            $header = null;
 
-        while (($row = fgetcsv(
-            $resource,
-            0,
-            $this->options->delimiter,
-            $this->options->enclosure,
-            $this->options->escape
-        )) !== false) {
-            yield $this->map($row, $className, $mapping);
-        }
+            if ($this->options->hasHeaderRow) {
+                $header = fgetcsv(
+                    stream: $resource,
+                    length: 0,
+                    separator: $this->options->delimiter,
+                    enclosure: $this->options->enclosure,
+                    escape: $this->options->escape
+                );
 
-        // Rewind resource to its original position or close it if source was a path
-        if (\is_resource($this->file)) {
-            fseek($this->file, $resourcePosition);
-        } else {
-            fclose($resource);
+                if (false === $header) {
+                    throw new CsvReaderException('Cannot get line from file pointer and parse it for CSV fields.');
+                }
+            }
+
+            // Build mapping
+            $mappingBuilder = new MappingBuilder();
+            $mapping = $mappingBuilder->build($header, $className);
+
+            while (($row = fgetcsv(
+                $resource,
+                0,
+                $this->options->delimiter,
+                $this->options->enclosure,
+                $this->options->escape
+            )) !== false) {
+                yield $this->map($row, $className, $mapping);
+            }
+        } finally {
+            if (\is_string($this->file)) {
+                fclose($resource);
+            } elseif (\is_resource($this->file)) {
+                fseek($resource, $resourcePosition);
+            }
         }
     }
 
